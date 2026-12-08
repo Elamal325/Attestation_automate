@@ -1,0 +1,61 @@
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1c2733; --muted:#5b6b7b; --line:#dbe2ea;
+    --brand:#1f3864; --brand-ink:#ffffff; --hit:#fff6d6; --hit-line:#e5c84a; --warn:#9a5b00;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14181d; --card:#1c222a; --ink:#e8edf2; --muted:#9aa8b5; --line:#2e3844;
+           --brand:#6f95d8; --brand-ink:#0f1722; --hit:#3a3317; --hit-line:#8a7a28; --warn:#e0a84a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  header{background:var(--brand);color:var(--brand-ink);padding:20px 16px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;opacity:.85;font-size:14px}
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  form.search{display:flex;flex-wrap:wrap;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+  form.search input[type=text]{flex:1 1 260px;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+  select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
+  button,.btn{padding:9px 14px;border:0;border-radius:8px;background:var(--brand);color:var(--brand-ink);font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+  button:hover,.btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+  .info{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+  .card-head{padding:12px 14px;border-bottom:1px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px}
+  .meta{color:var(--muted);font-size:13px}
+  .titre{margin:6px 0 0;font-size:14px;font-style:italic}
+  .head-actions{margin-top:10px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+  tr.hit td{background:var(--hit)}
+  tr.hit td:first-child{box-shadow:inset 3px 0 0 var(--hit-line)}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted)}
+  .code.warn{color:var(--warn)}
+  td form{display:flex;gap:6px;align-items:center;margin:0;flex-wrap:wrap}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--muted)}
+  footer{max-width:1000px;margin:0 auto;padding:8px 16px 32px;color:var(--muted);font-size:12px}
+  .people{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+  .people h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .people ul{list-style:none;margin:0;padding:0}
+  .people li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .people li:last-child{border-bottom:0}
+  .people a{color:var(--brand);font-weight:600}
+  a.member{color:inherit;text-decoration:underline dotted}
+  a.member:hover{color:var(--brand)}
+  .hist-link{font-size:12px;margin-left:6px;color:var(--brand)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .stat .n{font-size:28px;font-weight:700;color:var(--brand)}
+  .stat h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .stat ul{margin:0;padding:0;list-style:none;font-size:14px}
+  .stat li{display:flex;justify-content:space-between}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+  .toolbar input,.toolbar select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
+  .toolbar input{flex:1 1 220px}
+  .titre-cell{font-style:italic;color:var(--muted);font-size:13px;max-width:380px}
+  tr.hidden{display:none}
+  @media (max-width:640px){ .hide-s{display:none} th,td{padding:8px 10px} }
+</style>

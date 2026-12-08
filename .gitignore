@@ -1,0 +1,7 @@
+﻿@"
+.idea/
+venv/
+__pycache__/
+*.pyc
+data/*.xlsx
+"@ | Out-File -FilePath .gitignore -Encoding utf8

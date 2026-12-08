@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historique – {{ name }}</title>
+{% include '_style.html' %}
+</head>
+<body>
+<header>
+  <h1>Historique des soutenances · {{ civ }} {{ name }}</h1>
+  <p>{{ grade }}{{ ' · ' if grade and etab }}{{ etab }} · Faculté des Sciences d'Agadir</p>
+</header>
+<main>
+  <div class="toolbar">
+    <a class="btn ghost" href="{{ url_for('index', q=back, mode='membre') if back else url_for('index') }}">← Retour à la recherche</a>
+    <button type="submit" form="selForm" id="genAll">Générer l'attestation de toutes les soutenances (.docx)</button>
+    <a class="btn ghost" href="{{ url_for('membre_export', k=key) }}">Exporter l'historique (.xlsx)</a>
+    <a class="btn ghost" href="{{ url_for('membre_zip', k=key) }}">Une attestation par soutenance (.zip)</a>
+  </div>
+
+  <form id="selForm" method="post" action="{{ url_for('membre_historique_docx') }}">
+    <input type="hidden" name="k" value="{{ key }}">
+  </form>
+  <p class="info">Un seul document Word listant les soutenances <strong>cochées</strong> (toutes par défaut), avec la qualité choisie pour chacune. Les lignes masquées par un filtre ne sont pas incluses.</p>
+
+  <div class="stats">
+    <div class="stat"><h3>Soutenances</h3><div class="n">{{ total }}</div>
+      <div class="meta">{% if y0 %}de {{ y0 }} à {{ y1 }}{% endif %}</div></div>
+    <div class="stat"><h3>Par qualité</h3><ul>{% for r, n in by_role %}<li><span>{{ r }}</span><b>{{ n }}</b></li>{% endfor %}</ul></div>
+    <div class="stat"><h3>Par type</h3><ul>{% for t, n in by_type %}<li><span>{{ t }}</span><b>{{ n }}</b></li>{% endfor %}</ul></div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="flt" placeholder="Filtrer cette liste (doctorant, titre, qualité…)">
+    <select id="yr" aria-label="Année">
+      <option value="">Toutes les années</option>
+      {% for y, n in by_year %}<option value="{{ y }}">{{ y }} ({{ n }})</option>{% endfor %}
+    </select>
+    <span class="meta" id="cnt"></span>
+  </div>
+
+  <section class="card">
+    <table id="tbl">
+      <thead><tr><th><input type="checkbox" id="all" checked aria-label="Tout cocher"></th><th>Date</th><th>Doctorant</th><th class="hide-s">Type</th><th class="hide-s">Titre</th><th>Qualité sur l'attestation</th></tr></thead>
+      <tbody>
+      {% for e in entries %}
+        <tr data-y="{{ e.annee }}" data-t="{{ (e.doctorant ~ ' ' ~ e.titre ~ ' ' ~ e.role_label ~ ' ' ~ e.cne ~ ' ' ~ e.type)|lower }}">
+          <td><input type="checkbox" class="sel" form="selForm" name="ids" value="{{ e.id }}" checked aria-label="Inclure"></td>
+          <td>{{ e.date }}</td>
+          <td>{{ e.doctorant }}<br><span class="code">{{ e.cne }}</span></td>
+          <td class="hide-s">{{ e.type }}</td>
+          <td class="hide-s titre-cell">{{ e.titre }}</td>
+          <td>
+            <form method="get" action="{{ url_for('attestation', row_id=e.id) }}">
+              <select name="role" class="rolesel" data-id="{{ e.id }}" aria-label="Qualité">
+                {% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == e.role }}>{{ r }}</option>{% endfor %}
+              </select>
+              <button type="submit">Générer (.docx)</button>
+            </form>
+            <span class="code {{ '' if e.known_code else 'warn' }}">code {{ e.code }}{{ '' if e.known_code else ' (non reconnu)' }}</span>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</main>
+<footer>
+  Le membre est identifié par son nom et prénom (la base n'a pas d'identifiant unique) : des variantes d'orthographe peuvent apparaître comme des personnes distinctes, et des homonymes être regroupés. Vérifiez la liste avant de délivrer des attestations.
+</footer>
+<script>
+(function(){
+  var f=document.getElementById('flt'), y=document.getElementById('yr'), c=document.getElementById('cnt');
+  var rows=[].slice.call(document.querySelectorAll('#tbl tbody tr'));
+  function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+  function apply(){
+    var terms=norm(f.value).split(/\s+/).filter(Boolean), n=0;
+    rows.forEach(function(r){
+      var ok=(!y.value||r.dataset.y===y.value)&&terms.every(function(t){return norm(r.dataset.t).indexOf(t)>-1;});
+      r.classList.toggle('hidden',!ok); if(ok)n++;
+    });
+    c.textContent=n+' / '+rows.length+' affichée'+(n>1?'s':'');
+  }
+  var all=document.getElementById('all'), form=document.getElementById('selForm'), btn=document.getElementById('genAll');
+  var boxes=[].slice.call(document.querySelectorAll('.sel'));
+  function visible(r){return !r.classList.contains('hidden');}
+  function count(){
+    var n=boxes.filter(function(b){return b.checked&&visible(b.closest('tr'));}).length;
+    btn.textContent="Générer l'attestation ("+n+" soutenance"+(n>1?"s":"")+") (.docx)"; btn.disabled=n===0;
+  }
+  all.addEventListener('change',function(){boxes.forEach(function(b){if(visible(b.closest('tr')))b.checked=all.checked;});count();});
+  boxes.forEach(function(b){b.addEventListener('change',count);});
+  form.addEventListener('submit',function(){
+    // n'envoyer que les lignes cochées ET visibles, avec la qualité choisie dans la liste déroulante de la ligne
+    Array.prototype.forEach.call(form.querySelectorAll('input.rtmp'),function(i){i.remove();});
+    boxes.forEach(function(b){
+      var tr=b.closest('tr'); b.disabled=!visible(tr);
+      if(b.checked&&visible(tr)){
+        var i=document.createElement('input'); i.type='hidden'; i.className='rtmp';
+        i.name='role_'+b.value; i.value=tr.querySelector('.rolesel').value; form.appendChild(i);
+      }
+    });
+    setTimeout(function(){boxes.forEach(function(b){b.disabled=false;});},500);
+  });
+  var _apply=apply; apply=function(){_apply();count();};
+  f.addEventListener('input',apply); y.addEventListener('change',apply); apply();
+})();
+</script>
+</body>
+</html>

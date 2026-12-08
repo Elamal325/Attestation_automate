@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attestations de jury de soutenance</title>
+{% include '_style.html' %}
+</head>
+<body>
+<header>
+  <h1>Attestations de participation à un jury de soutenance</h1>
+  <p>Faculté des Sciences d'Agadir · {{ "{:,}".format(n_rows).replace(",", " ") }} participations de jury enregistrées</p>
+</header>
+<main>
+  <form class="search" method="get" action="{{ url_for('index') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Nom du doctorant ou du membre de jury / encadrant…" autofocus>
+    <select name="mode" aria-label="Rechercher dans">
+      <option value="tous" {{ 'selected' if mode == 'tous' }}>Doctorant ou membre</option>
+      <option value="doctorant" {{ 'selected' if mode == 'doctorant' }}>Doctorant seulement</option>
+      <option value="membre" {{ 'selected' if mode == 'membre' }}>Membre / encadrant seulement</option>
+    </select>
+    <select name="annee" aria-label="Année de soutenance">
+      <option value="">Toutes les années</option>
+      {% for y in years %}<option value="{{ y }}" {{ 'selected' if annee == y|string }}>{{ y }}</option>{% endfor %}
+    </select>
+    <button type="submit">Rechercher</button>
+  </form>
+
+  {% if people %}
+  <section class="people">
+    <h3>Membres correspondants ({{ n_people }}) · cliquez pour voir tout l'historique</h3>
+    <ul>
+    {% for p in people %}
+      <li><a href="{{ url_for('membre', k=p.key, back=q) }}">{{ p.name }}</a>
+          <span class="meta">{{ p.n }} soutenance{{ 's' if p.n > 1 }} · {{ p.y0 }}{{ '–' ~ p.y1 if p.y1 != p.y0 }} · {{ p.etab }}</span></li>
+    {% endfor %}
+    </ul>
+    {% if n_people > people|length %}<p class="meta" style="margin:8px 0 0">Seuls les 10 premiers sont affichés : précisez la recherche.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if not q %}
+    <div class="empty">Saisissez un nom (accents et majuscules sans importance, ordre des mots libre), par exemple <strong>khadiri</strong> ou <strong>idlahoussaine noureddine</strong>.</div>
+  {% elif not groups %}
+    <div class="empty">Aucune soutenance trouvée pour « {{ q }} ».</div>
+  {% else %}
+    <p class="info">
+      {{ total }} soutenance{{ 's' if total > 1 }} trouvée{{ 's' if total > 1 }}{% if total > shown %} (les {{ shown }} plus récentes sont affichées : précisez la recherche){% endif %}.
+      Les membres correspondant à votre recherche sont surlignés. La qualité est présélectionnée d'après le code de la base : vérifiez-la avant de générer.
+    </p>
+    {% for g in groups %}
+    <section class="card">
+      <div class="card-head">
+        <h2>{{ g.doctorant }}</h2>
+        <div class="meta">Soutenance du {{ g.date }} · type {{ g.type }} · CNE {{ g.cne }}</div>
+        <p class="titre">{{ g.titre }}</p>
+        <div class="head-actions">
+          <a class="btn ghost" href="{{ url_for('attestations_zip', sid=g.sid) }}">Toutes les attestations de cette soutenance (.zip)</a>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Membre du jury</th><th class="hide-s">Grade</th><th class="hide-s">Établ.</th><th>Qualité sur l'attestation</th></tr></thead>
+        <tbody>
+        {% for m in g.members %}
+          <tr class="{{ 'hit' if m.matched }}">
+            <td><a class="member" href="{{ url_for('membre', k=m.key, back=q) }}" title="Voir l'historique complet de ce membre">{{ m.name }}</a><a class="hist-link" href="{{ url_for('membre', k=m.key, back=q) }}">historique →</a><br><span class="code {{ '' if m.known_code else 'warn' }}">code {{ m.code }}{{ '' if m.known_code else ' (non reconnu)' }}</span></td>
+            <td class="hide-s">{{ m.grade }}</td>
+            <td class="hide-s">{{ m.etab }}</td>
+            <td>
+              <form method="get" action="{{ url_for('attestation', row_id=m.id) }}">
+                <select name="role" aria-label="Qualité">
+                  {% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == m.role }}>{{ r }}</option>{% endfor %}
+                </select>
+                <button type="submit">Générer (.docx)</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endfor %}
+  {% endif %}
+</main>
+<footer>
+  Les données proviennent de data/jury_soutenances.xlsx et le modèle de modele_attestation.docx : modifiez ces fichiers pour mettre à jour les données ou la mise en page.
+</footer>
+</body>
+</html>
